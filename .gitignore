@@ -1,0 +1,16 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-deploy.zip
+
+# Local Netlify state (do not commit)
+.netlify/
+
+# Python / OS / Editor
+scripts/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

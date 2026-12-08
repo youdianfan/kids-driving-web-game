@@ -1,0 +1,17 @@
+/models/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/models/*.glb
+  Content-Type: model/gltf-binary
+
+/hdri/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/audio/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/audio/*.mp3
+  Content-Type: audio/mpeg
