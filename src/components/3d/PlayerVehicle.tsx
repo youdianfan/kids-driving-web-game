@@ -116,6 +116,45 @@ export function PlayerVehicle() {
   const vehicleId = selectedVehicle ?? level.vehicleId;
   const config = VEHICLES_CONFIG[vehicleId];
 
+  // Dynamic safe drivable envelope for the current level (prevents runaway driving on outer grass lawn!)
+  const playableBounds = useMemo(() => {
+    let minX = Math.min(level.spawnPosition[0], level.parkingSlot.position[0]) - 14;
+    let maxX = Math.max(level.spawnPosition[0], level.parkingSlot.position[0]) + 14;
+    let minZ = Math.min(level.spawnPosition[2], level.parkingSlot.position[2]) - 28;
+    let maxZ = Math.max(level.spawnPosition[2], level.parkingSlot.position[2]) + 28;
+
+    const expand = (x: number, z: number, padX = 14, padZ = 18) => {
+      minX = Math.min(minX, x - padX);
+      maxX = Math.max(maxX, x + padX);
+      minZ = Math.min(minZ, z - padZ);
+      maxZ = Math.max(maxZ, z + padZ);
+    };
+
+    level.checkpoints.forEach((cp) => expand(cp.position[0], cp.position[2], 14, 18));
+    level.energyStations.forEach((st) => expand(st.position[0], st.position[2], 22, 24));
+    level.serviceAreas.forEach((sa) => expand(sa.position[0], sa.position[2], 46, 54));
+
+    if (level.theme === 'roundabout') {
+      minX = Math.min(minX, -22);
+      maxX = Math.max(maxX, 29);
+    } else if (level.theme === 'intersection') {
+      minX = Math.min(minX, -28);
+      maxX = Math.max(maxX, 28);
+    } else if (level.theme === 'mountain') {
+      minX = Math.min(minX, -34);
+      maxX = Math.max(maxX, 34);
+    } else if (level.theme === 'multistory' || level.theme === 'elevator_tower') {
+      minX = Math.min(minX, -26);
+      maxX = Math.max(maxX, 26);
+      minZ = Math.min(minZ, -46);
+    } else if (level.theme === 'underground' || level.theme === 'skyscraper') {
+      minX = Math.min(minX, -24);
+      maxX = Math.max(maxX, 24);
+    }
+
+    return { minX, maxX, minZ, maxZ };
+  }, [level]);
+
   const paintObj = useMemo(() => {
     if (selectedPaint === 'level_default') {
       if (level.defaultPaintId) {
@@ -140,6 +179,7 @@ export function PlayerVehicle() {
   const redLightWarnedRef = useRef(false);
   const lowFuelWarnedRef = useRef(false);
   const lastPedWarnRef = useRef(0);
+  const lastOffRoadRescueRef = useRef(0);
   const brakeReverseHoldRef = useRef(0);
   const lastParkHintRef = useRef(0);
   const lastHudSyncRef = useRef(0);
@@ -375,6 +415,35 @@ export function PlayerVehicle() {
       vehicleRuntime.yaw = level.spawnYaw;
       vehicleRuntime.speedKmh = 0;
       currentSpeedMsRef.current = 0;
+      return;
+    }
+
+    // Layer 4 Off-Road Grass Lawn Auto-Stop & Safe-Lane Return Guard:
+    // If vehicle somehow escapes past road boundaries onto the outer grass lawn, halt immediately & return to nearest safe road checkpoint!
+    if (
+      pos.x < playableBounds.minX ||
+      pos.x > playableBounds.maxX ||
+      pos.z < playableBounds.minZ ||
+      pos.z > playableBounds.maxZ
+    ) {
+      const safePos = vehicleRuntime.lastSafePosition;
+      const safeY = Math.max(0.85, safePos.y);
+      const safeYaw = vehicleRuntime.lastSafeYaw;
+      const safeQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, safeYaw, 0));
+      rb.setTranslation({ x: safePos.x, y: safeY, z: safePos.z }, true);
+      rb.setRotation({ x: safeQ.x, y: safeQ.y, z: safeQ.z, w: safeQ.w }, true);
+      rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      rb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      vehicleRuntime.position.set(safePos.x, safeY, safePos.z);
+      vehicleRuntime.yaw = safeYaw;
+      vehicleRuntime.speedKmh = 0;
+      currentSpeedMsRef.current = 0;
+      if (state.cruiseControl) state.setCruiseControl(false);
+      const nowOffRoad = performance.now();
+      if (nowOffRoad - lastOffRoadRescueRef.current > 2200) {
+        lastOffRoadRescueRef.current = nowOffRoad;
+        state.showToast('🌿 驶出公路草坪啦！已自动帮您稳稳回到安全车道！');
+      }
       return;
     }
 

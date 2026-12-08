@@ -956,6 +956,30 @@ function UndergroundUpperWorldGround() {
 }
 
 /**
+ * 隐形道路边界空气墙（防止车辆冲出人行道驶入无限绿草坪）
+ * 仅提供物理碰撞体，不遮挡视觉，配合 PlayerVehicle 7 射线防穿模系统实现丝滑贴边拦截。
+ */
+function InvisibleRoadBarrier({
+  position,
+  size,
+  rotationY = 0
+}: {
+  position: [number, number, number];
+  size: [number, number, number];
+  rotationY?: number;
+}) {
+  return (
+    <RigidBody type="fixed" position={position} rotation={[0, rotationY, 0]} colliders={false}>
+      <CuboidCollider
+        args={[size[0] * 0.5, size[1] * 0.5, size[2] * 0.5]}
+        friction={0.05}
+        restitution={0.05}
+      />
+    </RigidBody>
+  );
+}
+
+/**
  * GTA 风格超长 8 大都市与公路环境生成器（全 100 关统一 2000m×2000m 连续城市大地、全接地建筑、无卡死缓坡与封闭护栏）
  */
 export function LevelEnvironment({ level }: { level: LevelConfig }) {
@@ -1098,6 +1122,15 @@ export function LevelEnvironment({ level }: { level: LevelConfig }) {
               {z > -188 && <StreetLamp position={[8.0, 0.16, z - 8]} rotationY={Math.PI} />}
             </React.Fragment>
           ))}
+          {/* Invisible Road-Edge & End-Cap Curb Barriers (Keeps Car Safely Inside Boulevard & Parking Apron, Never Off Onto Lawn!) */}
+          <InvisibleRoadBarrier position={[-8.4, 1.5, 0]} size={[0.8, 3.0, 520]} />
+          <InvisibleRoadBarrier position={[8.4, 1.5, 29]} size={[0.8, 3.0, 454]} />
+          <InvisibleRoadBarrier position={[15.0, 1.5, -214]} size={[0.8, 3.0, 34]} />
+          <InvisibleRoadBarrier position={[11.7, 1.5, -198]} size={[7.2, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[11.7, 1.5, -231]} size={[7.2, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[8.4, 1.5, -245]} size={[0.8, 3.0, 28]} />
+          <InvisibleRoadBarrier position={[0, 1.5, 254]} size={[22, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[0, 1.5, -252]} size={[22, 3.0, 0.8]} />
           <DowntownSkylineRing />
         </group>
       )}
@@ -1182,6 +1215,21 @@ export function LevelEnvironment({ level }: { level: LevelConfig }) {
           ))}
           <PalmTree position={[10.8, 0, 16]} />
           <PalmTree position={[10.8, 0, -110]} />
+          {/* Invisible Road-Edge & Intersection Barriers (Prevents Driving Off Sidewalk/Cross-Street Onto Outer Grass) */}
+          <InvisibleRoadBarrier position={[-8.8, 1.5, 128]} size={[0.8, 3.0, 240]} />
+          <InvisibleRoadBarrier position={[-8.8, 1.5, -128]} size={[0.8, 3.0, 240]} />
+          <InvisibleRoadBarrier position={[8.8, 1.5, 128]} size={[0.8, 3.0, 240]} />
+          <InvisibleRoadBarrier position={[8.8, 1.5, -98]} size={[0.8, 3.0, 180]} />
+          <InvisibleRoadBarrier position={[11.2, 1.5, -206]} size={[0.8, 3.0, 42]} />
+          <InvisibleRoadBarrier position={[8.8, 1.5, -238]} size={[0.8, 3.0, 24]} />
+          <InvisibleRoadBarrier position={[-17.5, 1.5, 8.2]} size={[18, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[-17.5, 1.5, -8.2]} size={[18, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[17.5, 1.5, 8.2]} size={[18, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[17.5, 1.5, -8.2]} size={[18, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[-26, 1.5, 0]} size={[0.8, 3.0, 18]} />
+          <InvisibleRoadBarrier position={[26, 1.5, 0]} size={[0.8, 3.0, 18]} />
+          <InvisibleRoadBarrier position={[0, 1.5, 246]} size={[22, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[0, 1.5, -244]} size={[22, 3.0, 0.8]} />
           <DowntownSkylineRing />
         </group>
       )}
@@ -1256,6 +1304,21 @@ export function LevelEnvironment({ level }: { level: LevelConfig }) {
           <RealisticCityBuilding position={[-20, 0, -155]} size={[12, 24, 14]} style="commercial" />
           <RealisticCityBuilding position={[22, 0, 185]} size={[12, 20, 14]} style="apartment" />
           <RealisticCityBuilding position={[24, 0, 22]} size={[12, 22, 14]} style="glass" />
+          {/* Invisible Roundabout, Approach & Shopping Mall Apron Perimeter Barriers */}
+          <InvisibleRoadBarrier position={[-8.2, 1.5, 132]} size={[0.8, 3.0, 228]} />
+          <InvisibleRoadBarrier position={[8.2, 1.5, 132]} size={[0.8, 3.0, 228]} />
+          <InvisibleRoadBarrier position={[-8.2, 1.5, -112]} size={[0.8, 3.0, 188]} />
+          <InvisibleRoadBarrier position={[8.2, 1.5, -90]} size={[0.8, 3.0, 144]} />
+          <InvisibleRoadBarrier position={[-18.2, 1.5, 0]} size={[0.8, 3.0, 38]} />
+          <InvisibleRoadBarrier position={[18.2, 1.5, 0]} size={[0.8, 3.0, 38]} />
+          <InvisibleRoadBarrier position={[-13.5, 1.5, 13.5]} size={[12, 3.0, 0.8]} rotationY={Math.PI / 4} />
+          <InvisibleRoadBarrier position={[13.5, 1.5, 13.5]} size={[12, 3.0, 0.8]} rotationY={-Math.PI / 4} />
+          <InvisibleRoadBarrier position={[-13.5, 1.5, -13.5]} size={[12, 3.0, 0.8]} rotationY={-Math.PI / 4} />
+          <InvisibleRoadBarrier position={[13.5, 1.5, -13.5]} size={[12, 3.0, 0.8]} rotationY={Math.PI / 4} />
+          <InvisibleRoadBarrier position={[26.2, 1.5, -183]} size={[0.8, 3.0, 44]} />
+          <InvisibleRoadBarrier position={[17.2, 1.5, -162]} size={[18, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[9, 1.5, -204]} size={[36, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[0, 1.5, 244]} size={[20, 3.0, 0.8]} />
           <DowntownSkylineRing />
         </group>
       )}
@@ -1444,6 +1507,12 @@ export function LevelEnvironment({ level }: { level: LevelConfig }) {
           <RoadLaneArrow position={[3.2, 0, -315]} type="straight_right" />
           <RoadLaneArrow position={[14, 0, -352]} type="straight_right" />
           <RoadLaneArrow position={[18, 0, -395]} type="straight" />
+          {/* Highway North/South End Caps & Service Area Outer Lawn Fence */}
+          <InvisibleRoadBarrier position={[0, 1.5, 594]} size={[22, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[0, 1.5, -594]} size={[22, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[62, 1.5, -370]} size={[0.8, 3.0, 146]} />
+          <InvisibleRoadBarrier position={[35.5, 1.5, -298]} size={[54, 3.0, 0.8]} />
+          <InvisibleRoadBarrier position={[35.5, 1.5, -442]} size={[54, 3.0, 0.8]} />
           <DowntownSkylineRing />
         </group>
       )}
@@ -1514,6 +1583,11 @@ export function LevelEnvironment({ level }: { level: LevelConfig }) {
               <PalmTree position={[-11.5, 0.16, lz + 14]} />
             </React.Fragment>
           ))}
+
+          {/* Invisible Approach Avenue Barriers Leading Into Multistory Garage */}
+          <InvisibleRoadBarrier position={[-9.8, 1.5, 230]} size={[0.8, 3.0, 398]} />
+          <InvisibleRoadBarrier position={[9.8, 1.5, 230]} size={[0.8, 3.0, 398]} />
+          <InvisibleRoadBarrier position={[0, 1.5, 426]} size={[22, 3.0, 0.8]} />
 
           {/* Dedicated Multistory Parking Garage Component */}
           <ParkingGarage
@@ -1673,6 +1747,11 @@ export function LevelEnvironment({ level }: { level: LevelConfig }) {
               <UrbanBroadleafTree position={[14.8, 0.16, lz + 5]} />
             </React.Fragment>
           ))}
+
+          {/* Invisible Approach Avenue Barriers Leading Into Elevator Tower */}
+          <InvisibleRoadBarrier position={[-11.2, 1.5, 205]} size={[0.8, 3.0, 362]} />
+          <InvisibleRoadBarrier position={[11.2, 1.5, 205]} size={[0.8, 3.0, 362]} />
+          <InvisibleRoadBarrier position={[0, 1.5, 384]} size={[24, 3.0, 0.8]} />
 
           {/* Dedicated 3~10 Floor Smart Car Vertical Elevator Parking Tower */}
           <CarElevatorTower config={level.elevatorTower} parkingSlot={level.parkingSlot} />
